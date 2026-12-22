@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ ôn Nguyên tắc điều trị</title>
+<meta name="claude:search" content="Bộ thẻ lật ôn Nguyên tắc điều trị của Y học cổ truyền. Bấm để xem đáp án, đánh dấu đã thuộc hoặc chưa thuộc, trộn thẻ và lọc theo phần.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7edd8;color:#3a2a1a;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem Cambria,serif;color:#7a2f16;margin:4px 0 10px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;border:2px solid #c9a86a;background:#fffaf0;color:inherit;border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#7a2f16;border-color:#7a2f16;color:#fff}
+#card{width:100%;min-height:330px;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-width:3px}
+#card.back{background:#eaf2e6;border-color:#2f6b3a}
+#tag{font-size:.85rem;color:#8a7448}
+#icon{font-size:3.6rem;line-height:1.1}
+#text{font-size:1.3rem;white-space:pre-line}
+#card.front #text{font-weight:700}
+#no{border-color:#b23a24;color:#b23a24}#yes{border-color:#2f6b3a;color:#2f6b3a}
+.big{font-size:1.1rem;padding:11px 26px}
+#stat{text-align:center;color:#6e5a3c;font-size:.95rem}
+.hint{font-size:.85rem;color:#8a7448;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Thẻ ôn Nguyên tắc điều trị</h1>
+<div class="row" id="filters"></div>
+<div id="stat"></div>
+<button id="card" class="front"><span id="tag"></span><span id="icon"></span><span id="text"></span></button>
+<div class="row"><button id="no" class="big">✗ Chưa thuộc</button><button id="yes" class="big">✓ Đã thuộc</button></div>
+<div class="row"><button id="shuffle">🔀 Trộn thẻ</button><button id="skip">Bỏ qua ›</button><button id="reset">Học lại từ đầu</button></div>
+<p class="hint">Tự nói đáp án ra miệng rồi mới bấm lật. Phím tắt: Cách = lật, ← chưa thuộc, → đã thuộc.<br>Soạn từ giáo trình, tr. 170–184. Đi thi đối chiếu lại với sách.</p>
+</main>
+<script>
+const DATA = String.raw`
+#Phòng bệnh và tiêu bản
+🛡️|Phòng bệnh gồm mấy mặt?|Hai mặt: phòng trước khi mắc bệnh và phòng biến chứng khi đã bệnh.
+🏰|Mấu chốt của phòng bệnh trước khi mắc?|Chính khí cơ thể đầy đủ: chính khí còn tồn tại bên trong thì tà khí không thể xâm phạm.
+📋|Kể 6 việc phòng bệnh trước khi mắc.|Tu dưỡng tinh thần.\nThích ứng khí hậu 4 mùa.\nĂn uống, làm việc, nghỉ ngơi điều độ.\nRèn luyện thân thể.\nTránh truyền nhiễm.\nVệ sinh phụ nữ, trẻ em.
+🔮|"Thấy can bệnh biết sẽ truyền sang tỳ" thì làm gì?|Tăng cường công năng tỳ trước, không để tỳ bị ảnh hưởng (phòng biến chứng).
+🌳|Trị bệnh cầu kỳ bản nghĩa là gì?|Chữa bệnh phải tìm ra bản chất, căn nguyên của bệnh và nhắm đúng vào đó.
+🚨|Khi nào cấp tắc trị tiêu?|Bệnh cấp, không chữa kịp thì nguy hiểm tính mạng hoặc cản trở việc chữa: đầy trướng, xuất huyết, đau dữ dội.
+🐢|Khi nào hoãn tắc trị bản?|Bệnh không cấp: chữa thẳng nguyên nhân chính. Ví dụ âm hư phát sốt thì tư âm, sốt tự lui.
+🤝|Khi nào tiêu bản đồng trị?|Khi cả biểu hiện và bản chất cùng cấp bách, không thể chữa riêng một bên.
+#Chính trị và phản trị
+↔️|Chính trị là gì? Còn gọi là gì?|Còn gọi là nghịch trị. Biểu hiện đúng với bản chất: dùng thuốc có tính NGƯỢC với chứng.
+4️⃣|Kể 4 phép chính trị.|Hàn giả nhiệt chi.\nNhiệt giả hàn chi.\nHư tắc bổ chi.\nThực tắc tả chi.
+🪞|Phản trị là gì? Còn gọi là gì?|Còn gọi là tòng trị. Biểu hiện không đúng bản chất: dùng thuốc THUẬN theo giả tượng.
+🥶|Hàn nhân hàn dụng?|Dùng thuốc hàn lương chữa chứng có giả hàn (chân nhiệt giả hàn).
+🥵|Nhiệt nhân nhiệt dụng?|Dùng thuốc ôn nhiệt chữa chứng có giả nhiệt (chân hàn giả nhiệt).
+🔒|Tắc nhân tắc dụng?|Dùng thuốc bổ chữa chứng HƯ mà lại có vẻ bế tắc không thông.
+🚿|Thông nhân thông dụng?|Dùng thuốc thông lợi chữa chứng THỰC đang có biểu hiện thông tả.
+#Phù chính khu tà, âm dương
+🛡️|Phù chính là gì, dùng khi nào?|Trợ giúp chính khí, tăng sức chống bệnh. Dùng cho hư chứng, chân hư giả thực.
+⚔️|Khu tà là gì, dùng khi nào?|Loại trừ hoặc làm yếu tà khí. Dùng cho thực chứng, chân thực giả hư.
+⚠️|Luật chung khi vận dụng phù chính khu tà?|Phù chính không làm lưu tà; trừ tà không làm tổn thương chính khí.
+➕|Phù chính kiêm khu tà và khu tà kiêm phù chính khác nhau?|Cùng làm một lúc.\nPhù chính kiêm khu tà: chính khí hư là chủ.\nKhu tà kiêm phù chính: tà thực là chủ.
+1️⃣|Khi nào bổ trước, công sau?|Chính khí hư tổn là chủ yếu, cơ thể không chịu được công phá.
+2️⃣|Khi nào công trước, bổ sau?|Tà thịnh là chủ (bổ cùng lúc lại giúp tà), hoặc chính khí hư chưa nhiều, còn chống được.
+⚖️|Tổn kỳ hữu dư là gì?|Bớt chỗ thừa: âm hoặc dương quá thịnh thì dùng phép tả (thực tắc tả chi).
+🌡️|Dương thịnh, âm thịnh chữa thế nào?|Dương thịnh (thực nhiệt): thuốc hàn lương.\nÂm thịnh (thực hàn): thuốc ôn nhiệt.
+🧩|Bổ kỳ bất túc: âm hư, dương hư, cả hai đều hư?|Âm hư: tư âm.\nDương hư: bổ dương.\nLưỡng hư: bổ âm bổ dương.
+#Khí huyết và tạng phủ
+💨|Bổ khí cần chú trọng tạng phủ nào?|Liên quan thận, tỳ, vị, phế; trọng điểm là điều bổ tỳ vị.
+🔄|Điều chỉnh khí cơ theo nguyên tắc nào?|Thuận theo quy luật thăng giáng của khí cơ tạng phủ; chỉnh trạng thái khí cơ rối loạn.
+🩸|Bổ huyết cần chú ý tạng phủ nào?|Tỳ, vị, tâm, can, thận.
+🚰|3 rối loạn vận hành huyết?|Ứ huyết, xuất huyết, rối loạn nhịp mạch.
+↕️|Khí ảnh hưởng huyết và huyết ảnh hưởng khí: chữa bên nào?|Khí làm bệnh huyết: chỉnh khí là chính hoặc trước.\nHuyết làm bệnh khí: chỉnh huyết là chính hoặc trước.
+👶|Theo tương sinh, hư và thực chữa thế nào?|Hư thì bổ mẹ, thực thì tả con.
+🧱|Theo tương khắc, nguyên tắc là gì?|Ức cường, phù nhược (ức bên mạnh, đỡ bên yếu).
+🌲|"Tư thuỷ hàm mộc", "bồi thổ sinh kim" là gì?|Bổ thận (thuỷ) để nuôi can (mộc).\nBổ tỳ (thổ) để sinh phế (kim).
+👫|Theo quan hệ biểu lý tạng phủ thì chữa thế nào?|Bệnh ở tạng có thể chữa phủ, bệnh ở phủ có thể chữa tạng, hoặc chữa cả tạng và phủ.
+#Tam nhân chế nghi
+3️⃣|Tam nhân chế nghi gồm gì?|Nhân thời (mùa), nhân địa (vùng), nhân nhân (người).
+☀️|Mùa xuân hè bị cảm phong hàn cần lưu ý gì?|Tấu lý sơ tiết: thận trọng thuốc tân ôn phát tán mạnh (ma hoàng, quế chi) kẻo ra nhiều mồ hôi, tổn khí âm.
+⛰️|Vùng cao lạnh và vùng thấp ấm dùng thuốc khác nhau thế nào?|Cao, lạnh: tân ôn.\nThấp, ấm, bệnh đa phần nhiệt: khổ hàn.
+🧓|Điều trị người già cần chú ý gì?|Khí huyết suy, hay gặp hư chứng: chú ý phù chính bổ hư; trục tà không được hại chính khí.
+🧒|Điều trị trẻ em cần chú ý gì?|Tạng phủ non, bệnh biến nhanh: không dùng thuốc quá mạnh, liều theo tuổi.
+🤰|Phụ nữ có thai cấm hoặc thận trọng thuốc gì?|Thuốc tuấn hạ, phá huyết, hoạt huyết, thuốc có độc.
+🔥|Theo thể chất: dương vượng, âm thịnh cần thận trọng gì?|Dương vượng: thận trọng thuốc ôn nhiệt.\nÂm thịnh: thận trọng thuốc hàn lương.
+`;
+let CARDS = [], sec = "";
+for (const line of DATA.trim().split("\n")) {
+  if (line[0] === "#") { sec = line.slice(1); continue; }
+  const [icon, q, a] = line.split("|");
+  CARDS.push({ sec, icon, q, a: a.replaceAll("\\n", "\n") });
+}
+const KEY = "nguyentac-known";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+const $ = id => document.getElementById(id);
+let filter = "Tất cả", queue = [], flipped = false;
+const inFilter = () => CARDS.filter(c => filter === "Tất cả" || c.sec === filter);
+function build() { queue = inFilter().filter(c => !known.has(c.q)); flipped = false; show(); }
+function show() {
+  const all = inFilter(), c = queue[0];
+  $("stat").textContent = `Đã thuộc ${all.filter(x => known.has(x.q)).length}/${all.length} thẻ`;
+  $("card").className = flipped ? "back" : "front";
+  $("tag").textContent = c ? c.sec + (flipped ? " · đáp án" : " · câu hỏi") : "";
+  $("icon").textContent = c ? c.icon : "🎉";
+  $("text").textContent = c ? (flipped ? c.a : c.q) : "Bạn đã thuộc hết phần này!";
+}
+function answer(ok) {
+  const c = queue.shift();
+  if (!c) return;
+  if (ok) { known.add(c.q); save(); }
+  else queue.splice(Math.min(4, queue.length), 0, c); // hỏi lại sau vài thẻ
+  flipped = false; show();
+}
+function skip() { if (queue.length) queue.push(queue.shift()); flipped = false; show(); }
+for (const name of ["Tất cả", "Phòng bệnh và tiêu bản", "Chính trị và phản trị", "Phù chính khu tà, âm dương", "Khí huyết và tạng phủ", "Tam nhân chế nghi"]) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", name === filter);
+  b.onclick = () => {
+    filter = name;
+    for (const x of $("filters").children) x.setAttribute("aria-pressed", x === b);
+    build();
+  };
+  $("filters").append(b);
+}
+$("card").onclick = () => { if (queue.length) { flipped = !flipped; show(); } };
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = skip;
+$("shuffle").onclick = () => {
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  flipped = false; show();
+};
+$("reset").onclick = () => { for (const c of inFilter()) known.delete(c.q); save(); build(); };
+addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); $("card").click(); }
+  if (e.key === "ArrowRight") answer(true);
+  if (e.key === "ArrowLeft") answer(false);
+});
+build();
+</script>
+</body>
+</html>

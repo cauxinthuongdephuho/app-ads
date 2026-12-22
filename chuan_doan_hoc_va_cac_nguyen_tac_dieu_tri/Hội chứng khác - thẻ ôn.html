@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ ôn Hội chứng khác</title>
+<meta name="claude:search" content="Bộ thẻ lật ôn Các hội chứng bệnh khác của Y học cổ truyền: lục kinh, vệ khí dinh huyết, tam tiêu, kinh lạc. Bấm để xem đáp án, đánh dấu đã thuộc hoặc chưa thuộc, trộn thẻ và lọc theo phần.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7edd8;color:#3a2a1a;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem Cambria,serif;color:#7a2f16;margin:4px 0 10px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;border:2px solid #c9a86a;background:#fffaf0;color:inherit;border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#7a2f16;border-color:#7a2f16;color:#fff}
+#card{width:100%;min-height:330px;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-width:3px}
+#card.back{background:#eaf2e6;border-color:#2f6b3a}
+#tag{font-size:.85rem;color:#8a7448}
+#icon{font-size:3.6rem;line-height:1.1}
+#text{font-size:1.3rem;white-space:pre-line}
+#card.front #text{font-weight:700}
+#no{border-color:#b23a24;color:#b23a24}#yes{border-color:#2f6b3a;color:#2f6b3a}
+.big{font-size:1.1rem;padding:11px 26px}
+#stat{text-align:center;color:#6e5a3c;font-size:.95rem}
+.hint{font-size:.85rem;color:#8a7448;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Thẻ ôn Hội chứng khác</h1>
+<div class="row" id="filters"></div>
+<div id="stat"></div>
+<button id="card" class="front"><span id="tag"></span><span id="icon"></span><span id="text"></span></button>
+<div class="row"><button id="no" class="big">✗ Chưa thuộc</button><button id="yes" class="big">✓ Đã thuộc</button></div>
+<div class="row"><button id="shuffle">🔀 Trộn thẻ</button><button id="skip">Bỏ qua ›</button><button id="reset">Học lại từ đầu</button></div>
+<p class="hint">Tự nói đáp án ra miệng rồi mới bấm lật. Phím tắt: Cách = lật, ← chưa thuộc, → đã thuộc.<br>Soạn từ giáo trình, tr. 150–169. Đi thi đối chiếu lại với sách.</p>
+</main>
+<script>
+const DATA = String.raw`
+#Lục kinh
+🥶|Lục kinh do ai lập, dùng cho bệnh gì?|Trương Trọng Cảnh (Đông Hán), trong "Thương hàn luận". Dùng chủ yếu cho ngoại cảm phong hàn.
+6️⃣|Kể 6 kinh theo thứ tự truyền.|Thái dương → Dương minh → Thiếu dương → Thái âm → Thiếu âm → Quyết âm.
+☯️|Tam dương và tam âm bệnh khác nhau thế nào?|Tam dương: chính khí còn mạnh, đa phần thực, nhiệt.\nTam âm: chính khí suy, đa phần hư, hàn.
+🚪|Dấu hiệu chung của Thái dương kinh chứng?|Sợ gió lạnh, đầu gáy cứng đau, mạch phù.
+🌬️|Thái dương trúng phong?|Sốt, sợ gió, CÓ mồ hôi, mạch phù hoãn.
+❄️|Thái dương thương hàn?|Sợ lạnh, sốt, đau đầu gáy và mình mẩy, KHÔNG mồ hôi, mạch phù khẩn, có khi suyễn.
+💧|Thái dương súc thuỷ?|Sốt, sợ lạnh, tiểu không lợi, bụng dưới đầy, khát, uống vào là nôn.
+🩸|Thái dương súc huyết?|Bụng dưới căng cứng, tiểu vẫn thông, như cuồng, hay quên, phân đen như sơn.
+❓|Phân biệt súc thuỷ và súc huyết nhanh nhất?|Súc thuỷ: tiểu KHÔNG thông.\nSúc huyết: tiểu thông, phân đen, tinh thần rối.
+🌡️|Dương minh kinh chứng: dấu hiệu?|Sốt cao, sợ nóng, mồ hôi nhiều, khát dữ, rêu vàng táo, mạch hồng đại.
+🧱|Dương minh phủ chứng: dấu hiệu?|Sốt cơn giờ Thân (3–5 giờ chiều), bụng đầy đau cự án, táo bón, nói sảng, mạch trầm thực.
+🔁|Thiếu dương bệnh: dấu hiệu?|Hàn nhiệt vãng lai, ngực sườn đầy tức, miệng đắng, họng khô, hoa mắt, buồn nôn, chán ăn, mạch huyền.
+🍚|Thái âm bệnh: dấu hiệu?|Bụng đầy, nôn, ỉa lỏng, không khát, bụng lúc đau, mạch trầm hoãn hoặc nhược.
+🧊|Thiếu âm hàn hoá?|Sợ lạnh, chỉ muốn ngủ, tay chân lạnh, ỉa phân sống, mạch vi tế.
+🔥|Thiếu âm nhiệt hoá?|Tâm phiền không ngủ được, miệng táo họng khô, đầu lưỡi đỏ, mạch tế sác.
+🌗|Quyết âm bệnh: đặc điểm?|Trên nóng dưới lạnh: khát, khí xông lên tim, đói mà không muốn ăn, ăn vào nôn, có khi ra giun.
+➡️|Tuần kinh, việt kinh, biểu lý truyền?|Tuần: đúng thứ tự.\nViệt: nhảy cách kinh.\nBiểu lý: sang kinh biểu lý với nó (Thái dương → Thiếu âm).
+🔀|Trực trúng, hợp bệnh, tính bệnh?|Trực trúng: vào thẳng kinh âm.\nHợp bệnh: nhiều kinh cùng lúc.\nTính bệnh: kinh cũ chưa hết đã thêm kinh khác.
+#Vệ khí dinh huyết
+🔥|Vệ khí dinh huyết do ai lập, dùng cho bệnh gì?|Diệp Thiên Sỹ (đời Thanh). Dùng cho ngoại cảm ôn nhiệt.
+📶|Thứ tự 4 phận từ nông vào sâu?|Vệ → Khí → Dinh → Huyết.
+🧥|Vệ phận chứng?|Sốt, hơi sợ gió lạnh, đau đầu, hơi khát, đầu và rìa lưỡi đỏ, rêu vàng mỏng, mạch phù sác.
+💨|Khí phận chứng?|Sốt không sợ lạnh, mồ hôi, khát, bứt rứt, tiểu đỏ, rêu vàng, mạch sác có lực.
+🌙|Dinh phận chứng?|Sốt tăng về đêm, khát ít hoặc không, mất ngủ, ban chẩn lờ mờ, lưỡi đỏ giáng, mạch tế sác.
+🩸|Huyết phận chứng?|Sốt nặng về đêm, mê sảng, ban tím đen, chảy máu, co giật, lưỡi thẫm giáng, mạch tế sác.
+3️⃣|3 thể lớn của huyết phận?|Nhiệt động huyết, nhiệt động phong, nhiệt thương âm.
+⚡|Huyết phận ảnh hưởng chủ yếu tạng nào?|Tâm, can, thận.
+↔️|Thuận truyền và nghịch truyền?|Thuận: Vệ → Khí → Dinh → Huyết.\nNghịch: từ Vệ vào thẳng Dinh Huyết, bệnh nhanh và nặng.
+#Tam tiêu
+🏯|Tam tiêu biện chứng do ai lập?|Ngô Cúc Thông (đời Thanh), trong "Ôn bệnh điều biện".
+🫁|Thượng tiêu gồm gì, biểu hiện?|Phế và tâm bào: sốt, ra mồ hôi, ho, suyễn; nặng thì mê sảng, lưỡi đỏ giáng.
+🍚|Trung tiêu gồm gì, chia mấy hướng?|Vị, đại trường, tỳ.\nHoá táo (dương minh) hoặc hoá thấp (thái âm).
+🧱|Trung tiêu: táo nhiệt và thấp nhiệt khác nhau?|Táo: táo bón, khát, rêu vàng khô, mạch trầm thực.\nThấp: mình nặng, buồn nôn, lỏng, rêu vàng nhờn, mạch nhu sác.
+🫘|Hạ tiêu gồm gì, biểu hiện?|Can, thận: gò má đỏ, lòng bàn tay chân nóng, tai điếc, tay chân quờ quạng, co giật, lưỡi giáng ít rêu.
+⬇️|Thuận truyền của tam tiêu?|Thượng → Trung → Hạ. Nghịch truyền: phế vệ vào thẳng tâm bào.
+#Kinh lạc
+📍|Triệu chứng kinh lạc dựa vào đâu?|Vị trí đường kinh đi; kinh và tạng phủ của nó; nhiều kinh hợp bệnh.
+🦵|Kinh bàng quang bị tà thì đau đâu?|Cổ, lưng gáy, hõm khoeo, gót chân.
+🌿|Kinh can bệnh thường đau đâu?|Mạng sườn, bụng dưới (thiểu phúc).
+8️⃣|Kể 8 mạch kỳ kinh.|Xung, Nhâm, Đốc, Đới, Dương duy, Âm duy, Dương kiểu, Âm kiểu.
+🧭|Đốc, Nhâm, Xung giữ vai trò gì?|Đốc: phần dương toàn thân.\nNhâm: phần âm toàn thân.\nXung: bể của 12 kinh.
+⭕|Đới mạch đi đâu, bệnh gì?|Vòng quanh eo lưng bụng: đau vòng eo, sa tử cung, đới hạ.
+`;
+let CARDS = [], sec = "";
+for (const line of DATA.trim().split("\n")) {
+  if (line[0] === "#") { sec = line.slice(1); continue; }
+  const [icon, q, a] = line.split("|");
+  CARDS.push({ sec, icon, q, a: a.replaceAll("\\n", "\n") });
+}
+const KEY = "hckhac-known";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+const $ = id => document.getElementById(id);
+let filter = "Tất cả", queue = [], flipped = false;
+const inFilter = () => CARDS.filter(c => filter === "Tất cả" || c.sec === filter);
+function build() { queue = inFilter().filter(c => !known.has(c.q)); flipped = false; show(); }
+function show() {
+  const all = inFilter(), c = queue[0];
+  $("stat").textContent = `Đã thuộc ${all.filter(x => known.has(x.q)).length}/${all.length} thẻ`;
+  $("card").className = flipped ? "back" : "front";
+  $("tag").textContent = c ? c.sec + (flipped ? " · đáp án" : " · câu hỏi") : "";
+  $("icon").textContent = c ? c.icon : "🎉";
+  $("text").textContent = c ? (flipped ? c.a : c.q) : "Bạn đã thuộc hết phần này!";
+}
+function answer(ok) {
+  const c = queue.shift();
+  if (!c) return;
+  if (ok) { known.add(c.q); save(); }
+  else queue.splice(Math.min(4, queue.length), 0, c); // hỏi lại sau vài thẻ
+  flipped = false; show();
+}
+function skip() { if (queue.length) queue.push(queue.shift()); flipped = false; show(); }
+for (const name of ["Tất cả", "Lục kinh", "Vệ khí dinh huyết", "Tam tiêu", "Kinh lạc"]) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", name === filter);
+  b.onclick = () => {
+    filter = name;
+    for (const x of $("filters").children) x.setAttribute("aria-pressed", x === b);
+    build();
+  };
+  $("filters").append(b);
+}
+$("card").onclick = () => { if (queue.length) { flipped = !flipped; show(); } };
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = skip;
+$("shuffle").onclick = () => {
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  flipped = false; show();
+};
+$("reset").onclick = () => { for (const c of inFilter()) known.delete(c.q); save(); build(); };
+addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); $("card").click(); }
+  if (e.key === "ArrowRight") answer(true);
+  if (e.key === "ArrowLeft") answer(false);
+});
+build();
+</script>
+</body>
+</html>

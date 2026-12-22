@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ ôn Bát cương</title>
+<meta name="claude:search" content="Bộ thẻ lật ôn Bát cương của Y học cổ truyền. Bấm để xem đáp án, đánh dấu đã thuộc hoặc chưa thuộc, trộn thẻ và lọc theo phần.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7edd8;color:#3a2a1a;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem Cambria,serif;color:#7a2f16;margin:4px 0 10px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;border:2px solid #c9a86a;background:#fffaf0;color:inherit;border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#7a2f16;border-color:#7a2f16;color:#fff}
+#card{width:100%;min-height:330px;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-width:3px}
+#card.back{background:#eaf2e6;border-color:#2f6b3a}
+#tag{font-size:.85rem;color:#8a7448}
+#icon{font-size:3.6rem;line-height:1.1}
+#text{font-size:1.3rem;white-space:pre-line}
+#card.front #text{font-weight:700}
+#no{border-color:#b23a24;color:#b23a24}#yes{border-color:#2f6b3a;color:#2f6b3a}
+.big{font-size:1.1rem;padding:11px 26px}
+#stat{text-align:center;color:#6e5a3c;font-size:.95rem}
+.hint{font-size:.85rem;color:#8a7448;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Thẻ ôn Bát cương</h1>
+<div class="row" id="filters"></div>
+<div id="stat"></div>
+<button id="card" class="front"><span id="tag"></span><span id="icon"></span><span id="text"></span></button>
+<div class="row"><button id="no" class="big">✗ Chưa thuộc</button><button id="yes" class="big">✓ Đã thuộc</button></div>
+<div class="row"><button id="shuffle">🔀 Trộn thẻ</button><button id="skip">Bỏ qua ›</button><button id="reset">Học lại từ đầu</button></div>
+<p class="hint">Tự nói đáp án ra miệng rồi mới bấm lật. Phím tắt: Cách = lật, ← chưa thuộc, → đã thuộc.<br>Soạn từ giáo trình, tr. 78–92. Đi thi đối chiếu lại với sách.</p>
+</main>
+<script>
+const DATA = String.raw`
+#Biểu và Lý
+8️⃣|Kể 8 cương lĩnh.|Biểu, lý, hàn, nhiệt, hư, thực, âm, dương.
+📐|Mỗi cặp cương lĩnh dùng để phân biệt điều gì?|Biểu lý: vị trí nông sâu.\nHàn nhiệt: tính chất bệnh.\nHư thực: mạnh yếu của chính khí và tà khí.\nÂm dương: tổng cương, xu thế chung.
+🧥|Biểu chứng là gì?|Bệnh còn ở ngoài, ở nông, giai đoạn đầu; khởi phát nhanh, quá trình bệnh ngắn.
+🤧|Biểu hiện của biểu chứng?|Phát sốt, sợ gió, sợ lạnh, rêu trắng mỏng, mạch phù, đau đầu, đau mình, ngạt mũi, ho, rát họng.
+🫀|Lý chứng là gì?|Bệnh ở trong, ở sâu (tạng phủ, khí huyết, cốt tuỷ); nặng hơn và kéo dài.
+🌡️|Biểu hiện của lý chứng?|Sốt cao, khát, mê sảng, lưỡi đỏ rêu vàng, tiểu đỏ, nôn, đau bụng, táo hoặc ỉa chảy, mạch trầm.
+🚪|Bán biểu bán lý thuộc kinh nào, biểu hiện?|Kinh thiếu dương: hàn nhiệt vãng lai, ngực sườn đầy tức, miệng đắng, họng khô, buồn nôn, hoa mắt, mạch huyền.
+#Hàn Nhiệt và Hư Thực
+❄️|Biểu hiện của hàn chứng?|Sợ lạnh thích ấm, không khát, mặt xanh trắng, tay chân lạnh, tiểu trong dài, phân lỏng, lưỡi nhạt rêu trắng trơn ướt, mạch trầm trì hoặc khẩn.
+🔥|Biểu hiện của nhiệt chứng?|Sốt, thích mát, khát muốn uống, mặt đỏ, phiền táo, tay chân nóng, đờm mũi vàng đặc, tiểu ngắn đỏ, táo, lưỡi đỏ rêu vàng khô, mạch sác.
+⚖️|Phân biệt nhanh hàn và nhiệt dựa vào gì?|Sợ lạnh hay sợ nóng, khát hay không, sắc mặt, tay chân, nước tiểu, đại tiện, rêu lưỡi, mạch trì hay sác.
+🪫|Hư chứng là gì, biểu hiện?|Chính khí suy. Tinh thần yếu, mặt trắng nhợt, mệt, gầy, hồi hộp, thở ngắn, tự hãn hoặc đạo hãn, lưỡi nhạt, mạch tế nhược vô lực.
+💪|Thực chứng là gì, biểu hiện?|Tà khí thịnh, chính khí chưa suy. Thở thô mạnh, phiền táo, ngực bụng đầy trướng, đau cự án, táo, bí tiểu, rêu vàng, mạch thực hữu lực.
+🔍|Phân biệt hư và thực dựa vào gì?|Bệnh cũ hay mới; tiếng nói, hơi thở nhỏ hay to; đau thiện án hay cự án; lưỡi mềm bệu hay dày; mạch vô lực hay hữu lực.
+4️⃣|Chính khí hư gồm mấy mặt?|Âm hư, dương hư, khí hư, huyết hư (ngoài ra còn ngũ tạng hư).
+#Âm và Dương
+☯️|Vì sao âm dương là tổng cương?|Vì khái quát được cả 6 cương còn lại: biểu, nhiệt, thực thuộc dương; lý, hàn, hư thuộc âm.
+🌙|Âm chứng: biểu hiện chính?|Mặt trắng xanh, ủy mị, nằm co, sợ lạnh, tay chân lạnh, nói nhỏ, không khát, phân lỏng tanh, lưỡi nhạt bệu, mạch trầm trì tế nhược.
+☀️|Dương chứng: biểu hiện chính?|Mặt đỏ, người nóng, phiền táo, tiếng to, thở thô, khát, tiểu ngắn đỏ, táo, lưỡi đỏ, rêu vàng khô, mạch hồng đại, hoạt, sác.
+🏜️|"Âm hư sinh nội nhiệt": biểu hiện?|Gầy, triều nhiệt, nhức trong xương, họng khô, gò má đỏ, đạo hãn, ngũ tâm phiền nhiệt, lưỡi đỏ ít rêu, mạch tế sác.
+🧊|"Dương hư sinh ngoại hàn": biểu hiện?|Mệt, đoản hơi, ngại nói, sợ lạnh, tay chân lạnh, ăn không tiêu, đau lưng mỏi gối, di tinh liệt dương, tiểu trong dài, lưỡi nhạt bệu, mạch trầm trì hoặc nhược.
+💦|Mồ hôi của vong âm và vong dương khác nhau?|Vong âm: nóng, mặn, dính như dầu.\nVong dương: lạnh, nhạt, loãng, đầm đìa.
+🖐️|Tay chân, lưỡi, mạch của vong âm?|Tay chân ấm; lưỡi đỏ khô; mạch tế sác vô lực.
+🥶|Tay chân, lưỡi, mạch của vong dương?|Tay chân lạnh; lưỡi trắng nhạt, nhuận; mạch vi muốn tuyệt.
+🔗|Vong âm và vong dương liên quan thế nào?|Âm dương hỗ căn nên có thể kéo theo nhau; vong âm dẫn đến vong dương gặp nhiều hơn.
+#Phối hợp và thác tạp
+🌬️|Biểu hàn và biểu nhiệt khác nhau?|Biểu hàn: sợ lạnh nhiều, sốt ít, mũi trong, không mồ hôi, mạch phù khẩn.\nBiểu nhiệt: sốt nhiều, sợ lạnh ít, mũi vàng, có mồ hôi, hơi khát, mạch phù sác.
+🏠|Lý hàn và lý nhiệt khác nhau?|Lý hàn: người lạnh, mặt trắng, không khát, tiểu trong, phân lỏng, mạch trầm trì.\nLý nhiệt: mặt đỏ, khát nước lạnh, tiểu vàng, rêu vàng, mạch hồng đại hoặc hoạt sác.
+🛡️|Biểu hư và biểu thực khác nhau?|Biểu hư: tự ra mồ hôi, mạch phù hoãn (trúng phong).\nBiểu thực: không mồ hôi, mạch phù khẩn (thương hàn).
+🔀|Biểu lý đồng bệnh thì chữa thế nào?|Biểu lý song giải: vừa giải biểu vừa chữa lý.
+🌡️|Kể các dạng hàn nhiệt thác tạp.|Biểu hàn lý nhiệt, biểu nhiệt lý hàn, thượng nhiệt hạ hàn, thượng hàn hạ nhiệt, tạng phủ này hàn tạng phủ kia nhiệt.
+🎈|Ví dụ hư thực thác tạp?|Xơ gan cổ trướng: gầy, mệt, ăn kém (hư) mà bụng đầy trướng (thực).\nNgười tạng yếu mắc thêm cảm mạo: hư trung hiệp thực.
+#Chân giả và chuyển hoá
+🥵|Chân hàn giả nhiệt: vẻ ngoài và sự thật?|Ngoài: nóng, muốn cởi áo, khát, mặt đỏ.\nLộ: ấn sâu không nóng, khát không muốn uống, mạch ấn xuống vô lực.
+🥶|Chân nhiệt giả hàn: vẻ ngoài và sự thật?|Ngoài: tay chân lạnh, mạch trầm trì.\nThật: ngực bụng nóng như đốt, khát muốn uống, tiểu đỏ, táo, mạch có lực.
+🧭|Mấu chốt phân biệt hàn nhiệt chân giả?|Lấy chứng ở bên trong làm thật: xem ngực bụng nóng hay lạnh. Tay chân, bên ngoài có thể là giả.
+😶|Chân thực giả hư: nhận ra bằng gì?|Trông trầm mặc, mệt, gầy; nhưng nói thì to, thô, bụng cứng đầy, mạch ấn xuống có lực.
+🤰|Chân hư giả thực: nhận ra bằng gì?|Bụng trướng nhưng thích ấn, không khát, lưỡi nhạt bệu, mạch hư nhược.
+🗝️|Mấu chốt phân biệt hư thực chân giả?|Mạch hữu lực hay vô lực (nhất là mạch trầm); rồi đến lưỡi, giọng nói, thể chất, bệnh mới hay cũ.
+➡️|Khi nào bệnh từ biểu vào lý, từ lý ra biểu?|Biểu vào lý (nặng lên): chính hư tà thịnh, chăm kém, dùng nhầm thuốc.\nLý ra biểu (đỡ): chính vượng, chữa đúng.
+♨️|Hàn chứng chuyển nhiệt khi nào? Ví dụ?|Hàn tà không được phát tán kịp, chính khí còn mạnh, uất lại hoá nhiệt: từ sợ rét, mạch phù khẩn sang sốt cao, khát, rêu vàng, mạch sác.
+📉|Nhiệt chứng chuyển hàn khi nào? Ví dụ?|Không chữa hoặc chữa sai làm chính khí tổn thương: sốt cao, mồ hôi ra mãi, dương thoát theo, thành tay chân lạnh, mạch trầm trì.
+🔁|Hư chứng chuyển thành thực có phải bệnh đỡ?|Không. Đó là do hư mà sinh ứ đọng (ví dụ tỳ thận dương hư gây phù), bệnh đang phát triển.
+`;
+let CARDS = [], sec = "";
+for (const line of DATA.trim().split("\n")) {
+  if (line[0] === "#") { sec = line.slice(1); continue; }
+  const [icon, q, a] = line.split("|");
+  CARDS.push({ sec, icon, q, a: a.replaceAll("\\n", "\n") });
+}
+const KEY = "batcuong-known";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+const $ = id => document.getElementById(id);
+let filter = "Tất cả", queue = [], flipped = false;
+const inFilter = () => CARDS.filter(c => filter === "Tất cả" || c.sec === filter);
+function build() { queue = inFilter().filter(c => !known.has(c.q)); flipped = false; show(); }
+function show() {
+  const all = inFilter(), c = queue[0];
+  $("stat").textContent = `Đã thuộc ${all.filter(x => known.has(x.q)).length}/${all.length} thẻ`;
+  $("card").className = flipped ? "back" : "front";
+  $("tag").textContent = c ? c.sec + (flipped ? " · đáp án" : " · câu hỏi") : "";
+  $("icon").textContent = c ? c.icon : "🎉";
+  $("text").textContent = c ? (flipped ? c.a : c.q) : "Bạn đã thuộc hết phần này!";
+}
+function answer(ok) {
+  const c = queue.shift();
+  if (!c) return;
+  if (ok) { known.add(c.q); save(); }
+  else queue.splice(Math.min(4, queue.length), 0, c); // hỏi lại sau vài thẻ
+  flipped = false; show();
+}
+function skip() { if (queue.length) queue.push(queue.shift()); flipped = false; show(); }
+for (const name of ["Tất cả", "Biểu và Lý", "Hàn Nhiệt và Hư Thực", "Âm và Dương", "Phối hợp và thác tạp", "Chân giả và chuyển hoá"]) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", name === filter);
+  b.onclick = () => {
+    filter = name;
+    for (const x of $("filters").children) x.setAttribute("aria-pressed", x === b);
+    build();
+  };
+  $("filters").append(b);
+}
+$("card").onclick = () => { if (queue.length) { flipped = !flipped; show(); } };
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = skip;
+$("shuffle").onclick = () => {
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  flipped = false; show();
+};
+$("reset").onclick = () => { for (const c of inFilter()) known.delete(c.q); save(); build(); };
+addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); $("card").click(); }
+  if (e.key === "ArrowRight") answer(true);
+  if (e.key === "ArrowLeft") answer(false);
+});
+build();
+</script>
+</body>
+</html>

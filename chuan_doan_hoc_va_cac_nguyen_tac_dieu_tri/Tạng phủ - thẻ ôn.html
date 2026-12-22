@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ ôn Tạng phủ</title>
+<meta name="claude:search" content="Bộ thẻ lật ôn Hội chứng bệnh tạng phủ của Y học cổ truyền: khí huyết, ngũ tạng, lục phủ, phối hợp. Bấm để xem đáp án, đánh dấu đã thuộc hoặc chưa thuộc, trộn thẻ và lọc theo phần.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7edd8;color:#3a2a1a;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem Cambria,serif;color:#7a2f16;margin:4px 0 10px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;border:2px solid #c9a86a;background:#fffaf0;color:inherit;border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#7a2f16;border-color:#7a2f16;color:#fff}
+#card{width:100%;min-height:330px;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-width:3px}
+#card.back{background:#eaf2e6;border-color:#2f6b3a}
+#tag{font-size:.85rem;color:#8a7448}
+#icon{font-size:3.6rem;line-height:1.1}
+#text{font-size:1.3rem;white-space:pre-line}
+#card.front #text{font-weight:700}
+#no{border-color:#b23a24;color:#b23a24}#yes{border-color:#2f6b3a;color:#2f6b3a}
+.big{font-size:1.1rem;padding:11px 26px}
+#stat{text-align:center;color:#6e5a3c;font-size:.95rem}
+.hint{font-size:.85rem;color:#8a7448;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Thẻ ôn Tạng phủ</h1>
+<div class="row" id="filters"></div>
+<div id="stat"></div>
+<button id="card" class="front"><span id="tag"></span><span id="icon"></span><span id="text"></span></button>
+<div class="row"><button id="no" class="big">✗ Chưa thuộc</button><button id="yes" class="big">✓ Đã thuộc</button></div>
+<div class="row"><button id="shuffle">🔀 Trộn thẻ</button><button id="skip">Bỏ qua ›</button><button id="reset">Học lại từ đầu</button></div>
+<p class="hint">Tự nói đáp án ra miệng rồi mới bấm lật. Phím tắt: Cách = lật, ← chưa thuộc, → đã thuộc.<br>Soạn từ giáo trình, tr. 93–149. Đi thi đối chiếu lại với sách.</p>
+</main>
+<script>
+const DATA = String.raw`
+#Khí huyết
+🧩|Đọc tên chứng theo 3 câu hỏi nào?|Bệnh ở đâu? Bị gì (hư, trệ, ứ, nghịch, hãm)? Tính gì (hàn, nhiệt, thấp, đàm, táo)?
+🪫|Khí hư: dấu hiệu và cách trị?|Thở ngắn, nói nhỏ, ngại nói, mệt, tự hãn, làm thì nặng thêm, mạch hư.\nTrị: bổ khí.
+⬇️|Khí hãm khác khí hư ở đâu? Trị thế nào?|Thêm trĩu xuống, sa tạng (dạ dày, tử cung), lòi dom.\nTrị: ích khí thăng đề.
+🚰|Khí bất cố là gì?|Khí không giữ được: tự hãn, chảy dãi, tiểu són, di tinh, băng lậu, dễ sảy thai.\nTrị: bổ khí cố nhiếp.
+🚨|Khí thoát: dấu hiệu và cách trị?|Thở yếu loạn nhịp, mồ hôi không dứt, há miệng, người nhũn, mạch vi.\nTrị: hồi dương cố thoát (cấp cứu).
+🚧|Khí trệ: đặc điểm cơn đau?|Trướng đau chạy chỗ, lúc nặng lúc nhẹ; ợ hơi, trung tiện hoặc vui lên thì đỡ. Mạch huyền.\nTrị: lý khí hành khí.
+🔼|Khí nghịch ở phế, vị, can biểu hiện gì?|Phế: ho, suyễn.\nVị: nôn, nấc, ợ.\nCan: đau đầu, chóng mặt, ngất, thổ huyết.
+🔒|Khí bế: dấu hiệu và cách trị?|Đột nhiên hôn mê hoặc đau quặn, bí đại tiểu tiện, thở thô, mạch có lực.\nTrị: khai khiếu tỉnh thần.
+🥀|Huyết hư: dấu hiệu?|Mặt, môi, móng nhạt; hoa mắt, hồi hộp, tê tay chân, kinh ít. Mạch tế.\nTrị: bổ huyết.
+🟣|Huyết ứ: đau kiểu gì?|Như kim châm, cố định, cự án, tăng về đêm. Lưỡi tím, mạch sáp.\nTrị: hoạt huyết khứ ứ, lý khí.
+🔥|Huyết nhiệt: dấu hiệu và cách trị?|Nóng tăng về đêm, bứt rứt, mê sảng, chảy máu, phát ban, lưỡi đỏ giáng, mạch sác.\nTrị: thanh nhiệt lương huyết.
+🧊|Huyết hàn: dấu hiệu và cách trị?|Sợ lạnh, đau co rút, chườm ấm đỡ, kinh muộn có cục. Mạch trầm trì.\nTrị: ôn kinh tán hàn.
+🩸|Khí huyết lưỡng hư trị thế nào?|Khí huyết song bổ.
+🩸|Khí bất nhiếp huyết là gì?|Khí hư không giữ được huyết: chảy máu mạn + mệt, lưỡi nhạt.\nTrị: bổ khí chỉ huyết.
+🫧|Đàm và ẩm khác nhau?|Đàm: đặc, dính, đi khắp nơi.\nẨm: trong, loãng, đọng ở các khoang.
+🫧|"Tỳ vi sinh đàm chi nguyên…" vế sau là gì?|"…phế vi trữ đàm chi khí": tỳ là nguồn sinh đàm, phế là nơi chứa đàm.
+💦|4 loại ẩm và chỗ đọng?|Đàm ẩm: dạ dày, ruột.\nHuyền ẩm: mạng sườn.\nChi ẩm: tâm bào.\nDật ẩm: tay chân.
+🏜️|Tân dịch khuy hư: dấu hiệu?|Miệng môi họng da khô, mắt trũng, khát, tiểu ít, táo bón, mạch tế sác.\nTrị: tăng bổ tân dịch.
+🌊|Thuỷ đình: dấu hiệu và cách trị?|Phù, bụng chướng, tiểu ít, người nặng, lưỡi nhạt bệu.\nTrị: tiêu thuỷ ẩm, lợi tiểu.
+🎭|Giận, sợ, nghĩ, đau khổ làm khí thế nào?|Giận: khí lên. Sợ: khí xuống. Nghĩ: khí kết. Đau khổ (bi): khí tiêu.
+🎭|7 tình chí trong sách là gì?|Hỉ, nộ, tư, ưu, bi, khủng, kinh.
+#Ngũ tạng
+❤️|Tâm huyết hư và tâm âm hư khác nhau?|Cùng hồi hộp, mất ngủ.\nHuyết hư: mặt môi nhạt, hay quên.\nÂm hư: nóng lòng bàn tay, mồ hôi trộm, gò má đỏ, mạch tế sác.
+❤️|Tâm khí hư và tâm dương hư khác nhau?|Dương hư = khí hư + lạnh: sợ lạnh, tay chân lạnh, môi tím.\nTrị: bổ tâm khí / ôn tâm dương.
+🌫️|Đàm mê tâm thần và đàm hoả nhiễu thần?|Đàm mê: ngây dại, lơ mơ, rêu trắng nhờn.\nĐàm hoả: cuồng, đập phá, rêu vàng nhờn, mạch hoạt sác.
+🫁|Phế khí hư: dấu hiệu?|Ho yếu, thở ngắn, đờm loãng, tiếng nhỏ, tự hãn, hay cảm vặt, mạch nhược.
+🫁|Phế âm hư: dấu hiệu và cách trị?|Ho khan, đờm ít lẫn máu, khàn tiếng, sốt chiều, gò má đỏ.\nTrị: tư âm thanh nhiệt, nhuận phế kiện tỳ.
+🫁|Phong hàn và phong nhiệt phạm phế?|Hàn: đờm trắng loãng, sợ lạnh nhiều, mạch phù khẩn.\nNhiệt: đờm vàng, họng sưng đỏ, sốt nhiều, mạch phù sác.
+🍂|Táo tà phạm phế khác phế âm hư?|Táo tà: mới mắc, ngoại cảm, có hơi sốt sợ gió.\nPhế âm hư: nội thương lâu ngày, không có biểu chứng.
+🫁|Đàm nhiệt ủng phế: dấu hiệu?|Đờm vàng đặc nhiều, thở gấp, cánh mũi phập phồng, đờm mủ tanh, sốt, mạch hoạt sác.
+🍚|Tỳ khí hư: dấu hiệu và cách trị?|Ăn ít, đầy bụng sau ăn, phân nát, mệt, mạch hoãn nhược.\nTrị: kiện tỳ ích khí.
+🍚|Tỳ dương hư khác tỳ khí hư?|Thêm lạnh: đau âm ỉ thích ấm thích xoa, tay chân lạnh, phân sống, phù.\nTrị: ôn dương kiện tỳ.
+🍚|Tỳ bất thống huyết là gì?|Tỳ không giữ được máu: chảy máu mạn, rong kinh, bầm da + dấu tỳ hư.\nTrị: kiện tỳ ích khí.
+👁️|Can huyết hư và can âm hư: mấu chốt?|Huyết hư: mờ mắt, tê, kinh ít, KHÔNG nóng.\nÂm hư: mắt khô, hư nhiệt rõ, mạch huyền tế sác.
+😞|Can uất khí trệ: dấu hiệu và cách trị?|Uất ức, thở dài, đau sườn chạy chỗ, vướng họng, kinh không đều, mạch huyền.\nTrị: sơ can lý khí.
+🌋|Can dương thượng cang: dấu hiệu và cách trị?|Đau căng đầu, chóng mặt, mặt mắt đỏ, dễ cáu, đầu nặng chân nhẹ.\nTrị: thanh can tả hoả.
+🧊|Thận dương hư: dấu hiệu và cách trị?|Lưng gối lạnh mỏi, sợ lạnh, tiểu đêm, tả lúc sáng sớm, mạch trầm tế.\nTrị: ôn bổ thận dương.
+🔥|Thận âm hư: dấu hiệu và cách trị?|Lưng gối mỏi, ù tai, di tinh, mồ hôi trộm, lưỡi đỏ ít rêu, mạch tế sác.\nTrị: bổ thận âm.
+🌱|Thận tinh bất túc ở trẻ và người lớn?|Trẻ: chậm lớn, thóp lâu liền, chậm khôn.\nNgười lớn: vô sinh, mau già, ù điếc, rụng tóc.
+🚰|Thận khí bất cố: dấu hiệu và cách trị?|Tiểu nhiều, đái dầm, di tinh, khí hư loãng, dễ sảy thai.\nTrị: bổ thận khí, cố nhiếp.
+#Lục phủ
+🍚|3 chứng hư của vị phân biệt thế nào?|Khí hư: đau âm ỉ, xoa dễ chịu.\nDương hư: đau lạnh, thích ấm.\nÂm hư: đau nóng, đói mà không muốn ăn.
+🌶️|Vị nhiệt thịnh: dấu hiệu và cách trị?|Đau nóng rát, khát, mau đói, miệng hôi, sưng lợi, táo bón.\nTrị: thanh tả vị hoả.
+🍱|Thức ăn ứ đọng ở vị?|Đầy tức, nôn chua hôi (nôn ra đỡ), trung tiện thối, rêu dày nhờn.\nTrị: tiêu thực đạo trệ.
+🚧|Vị khí trệ: cách trị?|Lý khí hoà vị.
+😨|Đởm uất đàm nhiễu: dấu hiệu?|Dễ sợ, hồi hộp, mất ngủ, miệng đắng, buồn nôn.\nTrị: sơ can lý khí, lợi đởm trừ đàm.
+🧊|Tiểu trường hư hàn: cách trị?|Ôn trung kiện tỳ chỉ tả.
+🔥|Tiểu trường nhiệt thịnh do đâu? Trị?|Tâm hoả dồn xuống: loét miệng, tiểu đỏ buốt.\nTrị: thanh tâm lợi niệu.
+🤢|Đại trường thấp nhiệt: dấu hiệu?|Đau bụng, mót rặn, phân máu mũi, rát hậu môn, rêu vàng.\nTrị: thanh nhiệt trừ thấp, hành khí.
+🏜️|Đại trường tân dịch hao tổn?|Táo bón phân dê, mấy ngày một lần, miệng khô.\nTrị: tư âm nhuận tràng.
+🪱|Trùng tích đại trường trị thế nào?|Kiện tỳ trừ trùng tích.
+💧|Bàng quang thấp nhiệt và khí hoá thất thường?|Thấp nhiệt: buốt rát, đục, ra máu, sỏi → thanh nhiệt trừ thấp.\nThất thường: són, dầm → ôn bổ thận dương.
+#Phối hợp
+🔗|Tâm thận bất giao: cơ chế và cách trị?|Thận âm thiếu, tâm hoả vượng: mất ngủ, hồi hộp, ù tai, mỏi gối, di tinh.\nTrị: giao thông tâm thận.
+🔗|Tâm tỳ khí huyết hư khác tâm can huyết hư?|Tâm tỳ: thêm ăn ít, đầy bụng, phân lỏng, chảy máu.\nTâm can: thêm mờ mắt, run, tê.
+🔗|Phế tỳ khí hư: nhận ra nhờ đâu?|Ho suyễn đờm loãng + ăn ít, đầy bụng, đi lỏng.
+🔗|Phế thận khí hư: nhận ra nhờ đâu?|Thở ra nhiều, hít vào ít; ù tai, mỏi gối, ho són đái.\n(Sách tr. 141 ghi trị "bổ ích tâm phế", nên hỏi giảng viên.)
+🔗|Phế thận âm hư: cách trị?|Tư bổ phế thận.
+🔗|Can hoả phạm phế: dấu hiệu?|Đau nóng ngực sườn, dễ cáu, miệng đắng, ho từng cơn, ho ra máu.\nTrị: thanh can tả phế.
+🔗|Can vị bất hoà và can uất tỳ hư?|Vị: đau thượng vị, ợ hơi ợ chua → sơ can hoà vị.\nTỳ: ăn ít, đau bụng đi ngoài thì đỡ → sơ can kiện tỳ.
+🔗|Can đởm thấp nhiệt: dấu hiệu nổi bật?|Vàng da, đau sườn, sợ mỡ, miệng đắng, khí hư vàng hôi.\nTrị: thanh nhiệt lợi thấp thoái hoàng.
+🔗|Tỳ thận dương hư: dấu hiệu đặc trưng?|Ngũ canh tả, phân sống, lạnh lưng bụng, phù.\nTrị: ôn bổ tỳ thận.
+`;
+let CARDS = [], sec = "";
+for (const line of DATA.trim().split("\n")) {
+  if (line[0] === "#") { sec = line.slice(1); continue; }
+  const [icon, q, a] = line.split("|");
+  CARDS.push({ sec, icon, q, a: a.replaceAll("\\n", "\n") });
+}
+const KEY = "tangphu-known";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+const $ = id => document.getElementById(id);
+let filter = "Tất cả", queue = [], flipped = false;
+const inFilter = () => CARDS.filter(c => filter === "Tất cả" || c.sec === filter);
+function build() { queue = inFilter().filter(c => !known.has(c.q)); flipped = false; show(); }
+function show() {
+  const all = inFilter(), c = queue[0];
+  $("stat").textContent = `Đã thuộc ${all.filter(x => known.has(x.q)).length}/${all.length} thẻ`;
+  $("card").className = flipped ? "back" : "front";
+  $("tag").textContent = c ? c.sec + (flipped ? " · đáp án" : " · câu hỏi") : "";
+  $("icon").textContent = c ? c.icon : "🎉";
+  $("text").textContent = c ? (flipped ? c.a : c.q) : "Bạn đã thuộc hết phần này!";
+}
+function answer(ok) {
+  const c = queue.shift();
+  if (!c) return;
+  if (ok) { known.add(c.q); save(); }
+  else queue.splice(Math.min(4, queue.length), 0, c); // hỏi lại sau vài thẻ
+  flipped = false; show();
+}
+function skip() { if (queue.length) queue.push(queue.shift()); flipped = false; show(); }
+for (const name of ["Tất cả", "Khí huyết", "Ngũ tạng", "Lục phủ", "Phối hợp"]) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", name === filter);
+  b.onclick = () => {
+    filter = name;
+    for (const x of $("filters").children) x.setAttribute("aria-pressed", x === b);
+    build();
+  };
+  $("filters").append(b);
+}
+$("card").onclick = () => { if (queue.length) { flipped = !flipped; show(); } };
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = skip;
+$("shuffle").onclick = () => {
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  flipped = false; show();
+};
+$("reset").onclick = () => { for (const c of inFilter()) known.delete(c.q); save(); build(); };
+addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); $("card").click(); }
+  if (e.key === "ArrowRight") answer(true);
+  if (e.key === "ArrowLeft") answer(false);
+});
+build();
+</script>
+</body>
+</html>

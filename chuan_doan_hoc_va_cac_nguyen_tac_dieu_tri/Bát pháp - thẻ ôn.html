@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ ôn Bát pháp</title>
+<meta name="claude:search" content="Bộ thẻ lật ôn Bát pháp của Y học cổ truyền. Bấm để xem đáp án, đánh dấu đã thuộc hoặc chưa thuộc, trộn thẻ và lọc theo phần.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7edd8;color:#3a2a1a;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem Cambria,serif;color:#7a2f16;margin:4px 0 10px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;border:2px solid #c9a86a;background:#fffaf0;color:inherit;border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#7a2f16;border-color:#7a2f16;color:#fff}
+#card{width:100%;min-height:330px;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-width:3px}
+#card.back{background:#eaf2e6;border-color:#2f6b3a}
+#tag{font-size:.85rem;color:#8a7448}
+#icon{font-size:3.6rem;line-height:1.1}
+#text{font-size:1.3rem;white-space:pre-line}
+#card.front #text{font-weight:700}
+#no{border-color:#b23a24;color:#b23a24}#yes{border-color:#2f6b3a;color:#2f6b3a}
+.big{font-size:1.1rem;padding:11px 26px}
+#stat{text-align:center;color:#6e5a3c;font-size:.95rem}
+.hint{font-size:.85rem;color:#8a7448;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Thẻ ôn Bát pháp</h1>
+<div class="row" id="filters"></div>
+<div id="stat"></div>
+<button id="card" class="front"><span id="tag"></span><span id="icon"></span><span id="text"></span></button>
+<div class="row"><button id="no" class="big">✗ Chưa thuộc</button><button id="yes" class="big">✓ Đã thuộc</button></div>
+<div class="row"><button id="shuffle">🔀 Trộn thẻ</button><button id="skip">Bỏ qua ›</button><button id="reset">Học lại từ đầu</button></div>
+<p class="hint">Tự nói đáp án ra miệng rồi mới bấm lật. Phím tắt: Cách = lật, ← chưa thuộc, → đã thuộc.<br>Soạn từ giáo trình, tr. 185–197. Đi thi đối chiếu lại với sách.</p>
+</main>
+<script>
+const DATA = String.raw`
+#Hãn, Thổ, Hạ, Hoà
+8️⃣|Kể 8 pháp.|Hãn, thổ, hạ, hoà, ôn, thanh, tiêu, bổ.
+💦|Hãn pháp là gì, có tác dụng gì?|Dùng thuốc hoặc vật lý để làm ra mồ hôi.\nThoái nhiệt, thấu chẩn, khu phong, tiêu thũng.
+✅|Chỉ định của hãn pháp?|Bệnh giai đoạn đầu, tà ở cơ biểu: sốt không mồ hôi, đau mình khớp; phù (nhất là từ thắt lưng trở lên); ban chẩn chưa vào lý.
+⛔|Khi nào cấm hoặc thận trọng phát hãn?|Tà đã vào lý; lở loét, đái dắt, chảy máu cam hay bệnh về máu, mạch hư nhược, mạch xích trì, hồi hộp, sản hậu, âm hư lý nhiệt.
+📜|Quế chi thang, Ma hoàng thang, Cát căn thang khác nhau?|Quế chi: điều hoà dinh vệ, biểu hư.\nMa hoàng: biểu thực, đau khớp.\nCát căn: biểu thực, tà đóng ở gân mạch.
+🤮|Thổ pháp dùng khi nào?|Chất còn ở trong dạ dày: đàm ứ ở họng cản thở, thức ăn ứ đầy đau, ngộ độc thức ăn mới ăn.
+⛔|Chống chỉ định của thổ pháp?|Suy tim, người già thể trạng yếu, phụ nữ có thai, ngộ độc quá 6 giờ.
+🚽|Hạ pháp là gì?|Dùng thuốc tả hạ, công trục, nhuận hạ để thông đại tiện, trừ tích trệ, thực nhiệt, trục thuỷ ẩm.
+4️⃣|4 loại hạ pháp và vị thuốc?|Hàn hạ: đại hoàng, mang tiêu, lô hội.\nÔn hạ: lưu hoàng, ba đậu.\nNhuận hạ: mật ong, vừng đen.\nTrục thuỷ: khiên ngưu tử, đình lịch tử.
+⛔|Ai không được dùng thuốc tẩy?|Phụ nữ có thai, sau sinh, người già yếu, trẻ em.\nCũng không dùng cho bệnh ở biểu, bán biểu bán lý không táo kết, dương minh kinh chứng.
+🤝|Hoà pháp dùng khi nào?|Bán biểu bán lý (thiếu dương), can khí uất, can tỳ bất hoà.
+⛔|Chống chỉ định của hoà pháp?|Tà còn ở biểu chưa vào thiếu dương, hoặc đã vào lý.
+📜|Bài thuốc của hoà pháp?|Tiểu sài hồ thang, Đạt nguyên ẩm, Hao cầm thanh đởm thang; can khí uất làm kinh nguyệt không đều: Tiêu dao tán.
+#Ôn và Thanh
+♨️|Ôn pháp là gì?|Còn gọi là pháp khu hàn: dùng thuốc ôn nhiệt trị chứng lý hàn.
+3️⃣|3 loại ôn pháp?|Ôn trung khu hàn.\nHồi dương cứu nghịch.\nÔn kinh tán hàn.
+📜|Lý trung thang và Tứ nghịch thang dùng làm gì?|Lý trung: ôn trung khu hàn (tỳ vị hư hàn).\nTứ nghịch: hồi dương cứu nghịch.
+⛔|Chống chỉ định của ôn pháp?|Thương hàn đã vào lý hoá nhiệt, chân nhiệt giả hàn, âm hư huyết hư, chứng nhiệt gây chảy máu.
+🧊|Thanh pháp là gì?|Dùng thuốc hàn lương để thanh nhiệt tả hoả, dưỡng âm, giải độc; trị chứng hoả nhiệt.
+5️⃣|5 loại thanh pháp?|Thanh nhiệt tả hoả, lương huyết, giải độc, trừ thấp, giải thử.
+⛔|Chống chỉ định của thanh pháp?|Hàn chứng, chân hàn giả nhiệt, nhiệt ở biểu chưa vào lý.
+🛡️|Thanh nhiệt vệ phận, khí phận dùng bài gì?|Vệ (tân lương): Tang cúc ẩm, Ngân kiều tán.\nKhí (cam hàn): Bạch hổ thang.\nKhổ hàn khi nhiệt nhiều: Hoàng liên giải độc thang.
+🩸|Thanh nhiệt dinh phận, huyết phận dùng bài gì?|Dinh: Thanh dinh thang.\nHuyết: Tê giác địa hoàng thang (nay không dùng tê giác thật).
+#Tiêu và Bổ
+🧹|Tiêu pháp là gì?|Tiêu thực đạo trệ, tiêu kiên tán kết: làm mất dần tích tụ của khí, huyết, đàm, thực, thuỷ, trùng tích.
+✅|Chỉ định của tiêu pháp?|Huyết ứ, khí trệ, khí nghịch, khối u tích tụ, đàm trệ, thực trệ.
+4️⃣|4 cách dùng tiêu pháp?|Hoạt huyết, phá huyết.\nHành khí, phá khí giáng nghịch.\nLợi niệu trục thuỷ.\nTiêu đạo.
+⛔|Chống chỉ định của tiêu pháp?|Người có thai không dùng thuốc mạnh (phá huyết, phá khí).
+🍲|Bổ pháp dùng khi nào?|Hư chứng: âm hư, dương hư, khí hư, huyết hư, công năng tạng phủ suy giảm.
+⛔|Khi nào không dùng bổ pháp?|Thể trạng còn tốt; bệnh chưa rõ hư thực (kẻo lưu tà).
+📜|Bổ khí, bổ huyết dùng bài gì?|Bổ khí: Tứ quân tử thang.\nBổ huyết: Tứ vật thang.
+📜|Bổ âm, bổ dương dùng bài gì?|Bổ âm: Lục vị hoàn.\nBổ dương: Hữu quy hoàn hoặc Bát vị hoàn.
+🌙|Triệu chứng âm hư?|Người gầy, họng khô, miệng đỏ, triều nhiệt, ho ra máu, mồ hôi trộm, mạch tế sác.
+🥶|Triệu chứng thận dương hư?|Đau lưng mỏi gối, chân tay lạnh, sợ lạnh, di tinh, liệt dương, ỉa chảy, tiểu nhiều, mạch nhược.
+#Phối hợp và chữa ngoài
+🔗|4 cách phối hợp chính?|Hãn hạ, ôn thanh, công bổ, tiêu bổ cùng dùng.
+💦|Hãn hạ cùng dùng: khi nào, bài gì?|Biểu lý đều thực, đều gấp.\nQuế chi gia đại hoàng thang, Phòng phong thông thánh tán.
+☯️|Ôn thanh cùng dùng khi nào?|Hàn nhiệt lẫn lộn (trên nhiệt dưới hàn hoặc ngược lại). Bài: Hoàng liên thang, Liên lý thang.
+⚔️|Công bổ cùng dùng: khi nào, bài gì?|Chính hư tà thực.\nĐào thị hoàng long thang, Tăng dịch thừa khí thang.
+🍚|Tiêu bổ cùng dùng: ví dụ?|Tỳ vị hư yếu mà thức ăn đình trệ: Chỉ thực tiêu bĩ hoàn.
+📋|Kể các phương pháp chữa ngoài.|Xông, tắm ngâm, bôi đắp, dán, chườm, thổi mũi, ngậm súc, nhét, thoa xát, xoa phấn, làm phỏng da, móc họng cho mửa, thông đạo.
+🚽|Phép thông đạo là gì?|Đưa thuốc nước vào ruột hoặc nhét thỏi thuốc trơn vào hậu môn để thông đại tiện.
+`;
+let CARDS = [], sec = "";
+for (const line of DATA.trim().split("\n")) {
+  if (line[0] === "#") { sec = line.slice(1); continue; }
+  const [icon, q, a] = line.split("|");
+  CARDS.push({ sec, icon, q, a: a.replaceAll("\\n", "\n") });
+}
+const KEY = "batphap-known";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+const $ = id => document.getElementById(id);
+let filter = "Tất cả", queue = [], flipped = false;
+const inFilter = () => CARDS.filter(c => filter === "Tất cả" || c.sec === filter);
+function build() { queue = inFilter().filter(c => !known.has(c.q)); flipped = false; show(); }
+function show() {
+  const all = inFilter(), c = queue[0];
+  $("stat").textContent = `Đã thuộc ${all.filter(x => known.has(x.q)).length}/${all.length} thẻ`;
+  $("card").className = flipped ? "back" : "front";
+  $("tag").textContent = c ? c.sec + (flipped ? " · đáp án" : " · câu hỏi") : "";
+  $("icon").textContent = c ? c.icon : "🎉";
+  $("text").textContent = c ? (flipped ? c.a : c.q) : "Bạn đã thuộc hết phần này!";
+}
+function answer(ok) {
+  const c = queue.shift();
+  if (!c) return;
+  if (ok) { known.add(c.q); save(); }
+  else queue.splice(Math.min(4, queue.length), 0, c); // hỏi lại sau vài thẻ
+  flipped = false; show();
+}
+function skip() { if (queue.length) queue.push(queue.shift()); flipped = false; show(); }
+for (const name of ["Tất cả", "Hãn, Thổ, Hạ, Hoà", "Ôn và Thanh", "Tiêu và Bổ", "Phối hợp và chữa ngoài"]) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", name === filter);
+  b.onclick = () => {
+    filter = name;
+    for (const x of $("filters").children) x.setAttribute("aria-pressed", x === b);
+    build();
+  };
+  $("filters").append(b);
+}
+$("card").onclick = () => { if (queue.length) { flipped = !flipped; show(); } };
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = skip;
+$("shuffle").onclick = () => {
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  flipped = false; show();
+};
+$("reset").onclick = () => { for (const c of inFilter()) known.delete(c.q); save(); build(); };
+addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); $("card").click(); }
+  if (e.key === "ArrowRight") answer(true);
+  if (e.key === "ArrowLeft") answer(false);
+});
+build();
+</script>
+</body>
+</html>

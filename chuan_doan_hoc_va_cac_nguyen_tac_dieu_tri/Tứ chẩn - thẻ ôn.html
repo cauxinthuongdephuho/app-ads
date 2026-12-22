@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ ôn Tứ chẩn</title>
+<meta name="claude:search" content="Bộ thẻ lật ôn bài Tứ chẩn của Y học cổ truyền: vọng, văn, vấn, thiết. Bấm để xem đáp án, đánh dấu đã thuộc hoặc chưa thuộc, trộn thẻ và lọc theo phần.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7edd8;color:#3a2a1a;font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px}
+h1{font:700 1.7rem Cambria,serif;color:#7a2f16;margin:4px 0 10px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;border:2px solid #c9a86a;background:#fffaf0;color:inherit;border-radius:99px;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true]{background:#7a2f16;border-color:#7a2f16;color:#fff}
+#card{width:100%;min-height:330px;border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;border-width:3px}
+#card.back{background:#eaf2e6;border-color:#2f6b3a}
+#tag{font-size:.85rem;color:#8a7448}
+#icon{font-size:3.6rem;line-height:1.1}
+#text{font-size:1.3rem;white-space:pre-line}
+#card.front #text{font-weight:700}
+#no{border-color:#b23a24;color:#b23a24}#yes{border-color:#2f6b3a;color:#2f6b3a}
+.big{font-size:1.1rem;padding:11px 26px}
+#stat{text-align:center;color:#6e5a3c;font-size:.95rem}
+.hint{font-size:.85rem;color:#8a7448;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Thẻ ôn Tứ chẩn</h1>
+<div class="row" id="filters"></div>
+<div id="stat"></div>
+<button id="card" class="front"><span id="tag"></span><span id="icon"></span><span id="text"></span></button>
+<div class="row"><button id="no" class="big">✗ Chưa thuộc</button><button id="yes" class="big">✓ Đã thuộc</button></div>
+<div class="row"><button id="shuffle">🔀 Trộn thẻ</button><button id="skip">Bỏ qua ›</button><button id="reset">Học lại từ đầu</button></div>
+<p class="hint">Tự nói đáp án ra miệng rồi mới bấm lật. Phím tắt: Cách = lật, ← chưa thuộc, → đã thuộc.<br>Soạn từ giáo trình, tr. 7–77. Đi thi đối chiếu lại với sách.</p>
+</main>
+<script>
+const DATA = String.raw`
+#Vọng
+✨|Đắc thần biểu hiện thế nào?|Mắt sáng, mặt tươi, tỉnh táo, phản ứng nhanh.\nBệnh nhẹ, tiên lượng tốt.
+🌅|Giả thần là gì?|Bệnh rất nặng mà đột nhiên như đỡ (hồi quang phản chiếu): má đỏ như trang điểm, bỗng đòi ăn.\nDấu nguy kịch.
+🎨|Ngũ sắc gồm những màu nào?|Đỏ, trắng, vàng, xanh, đen.
+🔴|Sắc ĐỎ chủ bệnh gì?|Nhiệt: thực nhiệt (đỏ cả mặt), âm hư (má đỏ về chiều), đới dương (đỏ lúc có lúc không, nặng).
+⚪|Sắc TRẮNG chủ bệnh gì?|Hư chứng, hàn chứng, mất huyết.
+🟡|Sắc VÀNG chủ bệnh gì?|Tỳ hư, thấp.
+🟢|Sắc XANH chủ bệnh gì?|Hàn, khí trệ, huyết ứ, đau, kinh phong.
+⚫|Sắc ĐEN chủ bệnh gì?|Thận hư, hàn, thuỷ ẩm, huyết ứ, đau dữ dội.
+🍊|Dương hoàng khác âm hoàng?|Dương hoàng: vàng tươi như vỏ quýt, thấp nhiệt.\nÂm hoàng: vàng tối, hàn thấp.
+👁️|Ngũ luân ở mắt?|Con ngươi: thận. Lòng đen: can. Lòng trắng: phế. Khoé mắt: tâm. Mí mắt: tỳ.
+👃|Mũi và miệng là khiếu của tạng nào?|Mũi: phế. Miệng: tỳ.
+👅|Phân vùng lưỡi theo tạng phủ?|Đầu: tâm, phế. Giữa: tỳ, vị. Gốc: thận. Hai bên: can, đởm.
+👅|Lưỡi bình thường thế nào?|Mềm mại, linh hoạt, "lưỡi hồng, rêu trắng mỏng".
+👅|Chất lưỡi trắng nhạt chủ gì?|Khí huyết lưỡng hư, dương hư. Trắng khô: thoát huyết đoạt khí.
+👅|Chất lưỡi đỏ, đỏ thẫm chủ gì?|Đỏ: thực nhiệt, âm hư.\nĐỏ thẫm: lý nhiệt thịnh, âm hư hoả vượng.
+👅|Chất lưỡi tím chủ gì?|Huyết hành không thông suốt.
+👅|Lưỡi già và lưỡi non?|Già: cứng, sần, màu tối → thực.\nNon: bệu mềm, mịn, nhạt → hư.
+👅|Lưỡi có vết hằn răng?|Tỳ hư, thuỷ thấp nội thịnh.
+👅|Lưỡi có chấm gai?|Tạng phủ cực nhiệt hoặc huyết phận nhiệt thịnh.
+👅|Lưỡi nghiêng lệch, đơ cứng gợi ý gì?|Tai biến mạch máu não hoặc dấu báo trước.
+👅|Rêu trắng, rêu vàng, rêu xám đen?|Trắng: biểu, hàn, thấp.\nVàng: nhiệt, lý.\nXám đen: lý nhiệt hoặc âm hàn thịnh, bệnh nặng.
+👅|Rêu dày, mỏng nói lên điều gì?|Sự thịnh suy của chính khí và độ nông sâu của tà khí.
+👅|Rêu bong tróc chủ gì?|Vị khí không đủ, vị âm khô cạn hoặc khí huyết lưỡng hư.
+🔍|BAN khác CHẨN?|Ban: mảng, sờ không gồ, ấn không mất màu.\nChẩn: hạt nổi, sờ thấy, ấn mất màu.
+🖐️|Chỉ tay trẻ em: tam quan?|Phong quan: nhẹ, tà ở lạc.\nKhí quan: nặng, vào kinh.\nMệnh quan: nghiêm trọng, vào tạng phủ.
+🖐️|Chỉ tay: 4 câu đọc nhanh?|Phù trầm phân biểu lý.\nĐỏ tím phân hàn nhiệt.\nĐạm trệ quyết hư thực.\nTam quan đoán nặng nhẹ.
+#Văn
+👂|Văn chẩn gồm những gì?|Nghe âm thanh và ngửi mùi.
+🗣️|Tiếng nói to, có lực và nhỏ, đứt quãng?|To, có lực, nói nhiều: thực, nhiệt.\nNhỏ, đứt quãng, ít nói: hư, hàn.
+🗣️|Chiêm ngữ khác trịnh thanh?|Chiêm ngữ: mê sảng, nói to, có lực (thực).\nTrịnh thanh: lặp đi lặp lại, nhỏ, vô lực (hư).
+😷|Tiếng ho phân hư thực?|Nặng đục, có lực: thực.\nTrầm nhỏ, vô lực: hư.
+💨|Ợ hơi chua, đầy bụng là gì?|Thức ăn ứ đọng lâu.
+👃|Quy tắc chung khi ngửi mùi?|Chua, thối: thực nhiệt.\nNhạt, tanh: hư hàn.
+🛏️|Phòng bệnh mùi amoniac, mùi ceton, mùi tỏi?|Amoniac: suy thận.\nCeton: tiêu khát nặng.\nTỏi: ngộ độc lân hữu cơ.
+#Vấn
+📜|Đọc thập vấn ca|Nhất vấn hàn nhiệt, nhị vấn hãn, tam vấn đầu thân, tứ vấn tiện, ngũ vấn ẩm thực, lục vấn hung phúc, thất vấn lung, bát vấn khát, cửu vấn cựu bệnh, thập vấn nhân.
+🌡️|Sốt nhiều sợ lạnh ít; sợ lạnh nhiều sốt ít?|Sốt nhiều, lạnh ít: biểu nhiệt.\nLạnh nhiều, sốt ít: biểu hàn.
+🔁|Lúc sốt lúc rét không theo giờ?|Bán biểu bán lý (thiếu dương).\nCó chu kỳ giờ giấc: sốt rét.
+💦|Tự hãn khác đạo hãn?|Tự hãn: thức, vận động ra nhiều → khí hư, dương hư.\nĐạo hãn: ra khi ngủ, tỉnh thì hết → âm hư (hoặc khí âm đều hư).
+😣|"Bất thông tắc thống", "bất vinh tắc thống"?|Không thông thì đau: thực, cự án.\nKhông được nuôi dưỡng thì đau: hư, thiện án.
+📌|Đau trướng và đau nhói như kim?|Trướng: khí trệ.\nNhói: huyết ứ.
+🪨|Đau nặng nề và đau quặn?|Nặng: thấp.\nQuặn như dao cắt: thực tà trở trệ khí cơ, hàn ngưng.
+🤕|Đau đầu theo kinh?|Trán: dương minh. Gáy: thái dương. Hai bên: thiếu dương. Đỉnh: quyết âm.
+🔔|Ù tai thực và hư?|Thực: đột ngột, to, ấn nặng hơn.\nHư: từ từ, nhỏ như ve, ấn đỡ.
+😳|Mất ngủ hư và thực?|Hư: dinh huyết hư, âm hư hoả vượng, tâm đởm khí hư.\nThực: hoả uất, đàm nhiệt, thực tích.
+🥤|Khát thích uống lạnh và khát không muốn uống?|Thích lạnh, uống nhiều: thực nhiệt.\nKhông muốn uống: thấp, hư hàn.
+😖|Miệng đắng, ngọt, mặn?|Đắng: nhiệt can đởm.\nNgọt: thấp nhiệt ở tỳ.\nMặn: thận hư.
+🌅|Ỉa chảy lúc sáng sớm là gì?|Ngũ canh tả: tỳ thận dương hư.
+🚽|Tiểu nhiều trong dài; tiểu buốt dắt?|Trong dài: hư hàn (còn gặp ở tiêu khát).\nBuốt dắt: thấp nhiệt bàng quang.
+📅|Kinh nguyệt bình thường?|Chu kỳ khoảng 28 ngày, hành kinh 3–5 ngày, 50–100 ml, đỏ, không cục.
+⚪|Bạch đới và hoàng đới?|Bạch đới: tỳ thận dương hư, hàn thấp.\nHoàng đới: thấp nhiệt hoặc thấp độc.
+#Thiết
+✋|4 phương pháp án chẩn?|Xúc (chạm nhẹ), mô (sờ nắn), án (ấn), khấu (gõ, vỗ).
+⭕|Thiện án và cự án?|Thiện án (thích ấn): hư.\nCự án (không cho ấn): thực.
+💧|Phù ấn lõm còn và nổi đầy ngay?|Lõm còn: thuỷ thũng.\nNổi ngay: khí thũng.
+🖐️|Thốn, quan, xích đặt ngón nào?|Thốn: ngón trỏ. Quan: ngón giữa. Xích: ngón nhẫn.
+🤚|Tay trái ứng tạng phủ nào?|Thốn: tâm, tiểu trường.\nQuan: can, đởm.\nXích: thận âm, bàng quang.
+✋|Tay phải ứng tạng phủ nào?|Thốn: phế, đại trường.\nQuan: tỳ, vị.\nXích: thận dương, tam tiêu.
+💓|Mạch bình thường?|Có vị, có thần, có căn. Một hơi thở 4–5 nhịp, không phù không trầm, hoà hoãn, có lực.
+〰️|Mạch PHÙ và TRẦM?|Phù: ấn nhẹ đã thấy → biểu chứng.\nTrầm: ấn mạnh mới thấy → lý chứng.
+〰️|Mạch TRÌ và SÁC?|Trì: dưới 4 nhịp/hơi thở → hàn.\nSác: trên 5 nhịp → nhiệt.
+〰️|Mạch HOẠT?|Trơn tròn, lưu loát: đàm ẩm, thực trệ, thực nhiệt; cũng gặp ở người khoẻ, có thai.
+〰️|Mạch SÁP?|Rít, không trơn: tinh huyết thiếu (vô lực); khí trệ huyết ứ, đàm (có lực).
+〰️|Mạch HUYỀN?|Căng thẳng, dài như dây đàn: bệnh can đởm, đau, đàm ẩm.
+〰️|Mạch KHẨN?|Căng và có lực hơn huyền: thực hàn, đau, thực tích.
+〰️|Mạch HỒNG?|To, đến mạnh đi yếu: nhiệt thịnh ở khí phận dương minh.
+〰️|Mạch TẾ và VI?|Tế: nhỏ như sợi chỉ, vẫn rõ → khí huyết hư, thấp.\nVi: rất nhỏ mềm, như muốn mất → đại hư, dương suy.
+〰️|Kết, đại, xúc khác nhau thế nào?|Kết: chậm, ngừng không quy luật.\nĐại: ngừng có quy luật.\nXúc: nhanh, ngừng không quy luật.
+🤰|Mạch mang thai?|Hoạt sác, xung hoà, kèm chậm kinh.
+`;
+let CARDS = [], sec = "";
+for (const line of DATA.trim().split("\n")) {
+  if (line[0] === "#") { sec = line.slice(1); continue; }
+  const [icon, q, a] = line.split("|");
+  CARDS.push({ sec, icon, q, a: a.replaceAll("\\n", "\n") });
+}
+const KEY = "tuchan-known";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {} };
+const $ = id => document.getElementById(id);
+let filter = "Tất cả", queue = [], flipped = false;
+const inFilter = () => CARDS.filter(c => filter === "Tất cả" || c.sec === filter);
+function build() { queue = inFilter().filter(c => !known.has(c.q)); flipped = false; show(); }
+function show() {
+  const all = inFilter(), c = queue[0];
+  $("stat").textContent = `Đã thuộc ${all.filter(x => known.has(x.q)).length}/${all.length} thẻ`;
+  $("card").className = flipped ? "back" : "front";
+  $("tag").textContent = c ? c.sec + (flipped ? " · đáp án" : " · câu hỏi") : "";
+  $("icon").textContent = c ? c.icon : "🎉";
+  $("text").textContent = c ? (flipped ? c.a : c.q) : "Bạn đã thuộc hết phần này!";
+}
+function answer(ok) {
+  const c = queue.shift();
+  if (!c) return;
+  if (ok) { known.add(c.q); save(); }
+  else queue.splice(Math.min(4, queue.length), 0, c); // hỏi lại sau vài thẻ
+  flipped = false; show();
+}
+function skip() { if (queue.length) queue.push(queue.shift()); flipped = false; show(); }
+for (const name of ["Tất cả", "Vọng", "Văn", "Vấn", "Thiết"]) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", name === filter);
+  b.onclick = () => {
+    filter = name;
+    for (const x of $("filters").children) x.setAttribute("aria-pressed", x === b);
+    build();
+  };
+  $("filters").append(b);
+}
+$("card").onclick = () => { if (queue.length) { flipped = !flipped; show(); } };
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+$("skip").onclick = skip;
+$("shuffle").onclick = () => {
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  flipped = false; show();
+};
+$("reset").onclick = () => { for (const c of inFilter()) known.delete(c.q); save(); build(); };
+addEventListener("keydown", e => {
+  if (e.key === " ") { e.preventDefault(); $("card").click(); }
+  if (e.key === "ArrowRight") answer(true);
+  if (e.key === "ArrowLeft") answer(false);
+});
+build();
+</script>
+</body>
+</html>
